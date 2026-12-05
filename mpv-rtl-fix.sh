@@ -29,3 +29,46 @@ enable_fix() {
 
     echo "Done! Restart mpv to apply the changes."
 }
+
+
+# restore one of the backups
+restore_backup() {
+    backups=( "$config_file".bak.* )
+
+    # if no backup exists, the glob stays as a plain text
+    if [ ! -f "${backups[0]}" ]; then
+        echo "No backup found."
+        return
+    fi
+
+    echo "Available backups:"
+    i=1
+    for b in "${backups[@]}"; do
+        echo "$i) $b"
+        i=$((i + 1))
+    done
+
+    read -p "Enter backup number (0 to cancel): " num
+
+    # check if input is a number
+    if ! [[ "$num" =~ ^[0-9]+$ ]]; then
+        echo "Invalid input."
+        return
+    fi
+
+    if [ "$num" -eq 0 ]; then
+        echo "Cancelled."
+        return
+    fi
+
+    if [ "$num" -gt "${#backups[@]}" ]; then
+        echo "Invalid number."
+        return
+    fi
+
+    selected="${backups[$((num - 1))]}"
+    cp "$selected" "$config_file"
+    echo "Backup restored. Restart mpv."
+}
+
+
